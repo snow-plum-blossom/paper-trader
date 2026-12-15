@@ -46,3 +46,33 @@ return{
 
 }
 
+export function sell(portfolio, symbol, shares, price){
+	if(shares <=0){
+		throw new Error	("Shares must be greater than 0");
+
+	}
+	const existing= portfolio.holdings[symbol];
+	if (!existing || existing.shares < shares){
+		throw new Error("Not enough shares to sell");
+	}
+	const proceeds = shares*price;
+	const realizedPnl = (price- existing.avgPrice)* shares;
+	const remaining = existing.shares - shares;
+
+	const newHoldings = {...portfolio.holdings};
+	if(remaining === 0){
+		delete newHoldings[symbols];
+		} else{
+			newHoldings[symbol]={shares:remaining, avgPrice:existing.avgPrice};
+		}
+	return{
+		...portfolio,
+		cash:portfolio.cash+proceeds,
+		holdings:newHoldings,
+		trades:[
+			...portfolio.trades,
+			{type:"SELL", symbol, shares, price, realizedPnl, time:Date.now()},
+		],
+	};
+		
+}	
