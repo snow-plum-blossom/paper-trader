@@ -7,6 +7,9 @@ export function createPortfolio(startingCash =100000) {
 }
 
 export function buy(portfolio, symbol, shares, price){
+	if (!Number.isFinite(price) || price <= 0) {
+		throw new Error("Price must be greater than 0");
+	}
 	if (shares <= 0 ) {
 		throw new Error("Share value must be greater than 0");
 	}
@@ -47,6 +50,9 @@ return{
 }
 
 export function sell(portfolio, symbol, shares, price){
+	if (!Number.isFinite(price) || price <= 0) {
+		throw new Error("Price must be greater than 0");
+	}
 	if(shares <=0){
 		throw new Error	("Shares must be greater than 0");
 
@@ -61,7 +67,7 @@ export function sell(portfolio, symbol, shares, price){
 
 	const newHoldings = {...portfolio.holdings};
 	if(remaining === 0){
-		delete newHoldings[symbols];
+		delete newHoldings[symbol];
 		} else{
 			newHoldings[symbol]={shares:remaining, avgPrice:existing.avgPrice};
 		}
@@ -76,3 +82,24 @@ export function sell(portfolio, symbol, shares, price){
 	};
 		
 }	
+
+export function getSummary(portfolio, prices) {
+	let holdingsValue = 0;
+	let unrealizedPnl = 0;
+
+	for (const [symbol, { shares, avgPrice }] of Object.entries(portfolio.holdings)) {
+		const price = prices[symbol];
+		if (price === undefined) {
+			throw new Error(`No price for ${symbol}`);
+		}
+		holdingsValue += shares * price;
+		unrealizedPnl += shares * (price - avgPrice);
+	}
+
+	return {
+		cash: portfolio.cash,
+		holdingsValue,
+		totalValue: portfolio.cash + holdingsValue,
+		unrealizedPnl,
+	};
+}
